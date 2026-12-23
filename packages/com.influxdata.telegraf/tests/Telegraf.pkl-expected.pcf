@@ -20,6 +20,53 @@ examples {
     paths = [ "Uptime" ]
     """
   }
+  ["diskioInput.toml"] {
+    """
+    [[inputs.diskio]]
+    devices = [ "sda", "sdb", "vd*" ]
+    skip_serial_number = true
+    device_tags = [ "ID_FS_TYPE", "ID_FS_USAGE" ]
+    name_templates = [ "$ID_FS_LABEL", "$DM_VG_NAME/$DM_LV_NAME" ]
+    """
+  }
+  ["dockerInput.toml"] {
+    """
+    [[inputs.docker]]
+    endpoint = "unix:///var/run/docker.sock"
+    gather_services = false
+    source_tag = false
+    container_name_include = [ "frontend-*" ]
+    container_name_exclude = [ "test-*" ]
+    container_state_include = [ "running", "paused" ]
+    storage_objects = [ "container", "image" ]
+    timeout = "5s"
+    podman_cache_ttl = "60s"
+    perdevice_include = [ "cpu" ]
+    total_include = [ "cpu", "blkio", "network" ]
+    docker_label_include = [ "com.example.*" ]
+    docker_label_exclude = [ "com.example.secret" ]
+    tag_env = [ "JAVA_HOME", "HEAP_SIZE" ]
+    tls_ca = "/etc/telegraf/ca.pem"
+    tls_cert = "/etc/telegraf/cert.pem"
+    tls_key = "/etc/telegraf/key.pem"
+    insecure_skip_verify = false
+    """
+  }
+  ["kernelInput.toml"] {
+    """
+    [[inputs.kernel]]
+    collect = [ "ksm", "psi" ]
+    """
+  }
+  ["memInput.toml"] {
+    """
+    [[inputs.mem]]
+    interval = "30s"
+    
+    [inputs.mem.tags]
+    host_role = "database"
+    """
+  }
   ["opentelemetry-output.toml"] {
     """
     [[outputs.opentelemetry]]
@@ -44,6 +91,29 @@ examples {
     x-api-key = "my-api-key"
     """
   }
+  ["processesInput.toml"] {
+    """
+    [[inputs.processes]]
+    use_sudo = true
+    """
+  }
+  ["redisInput.toml"] {
+    """
+    [[inputs.redis]]
+    servers = [ "tcp://localhost:6379", "unix:///var/run/redis.sock" ]
+    username = "telegraf"
+    password = "hunter2"
+    tls_ca = "/etc/telegraf/ca.pem"
+    tls_cert = "/etc/telegraf/cert.pem"
+    tls_key = "/etc/telegraf/key.pem"
+    insecure_skip_verify = true
+    
+    [[inputs.redis.commands]]
+    command = [ "get", "sample-key" ]
+    field = "sample_key_value"
+    type = "string"
+    """
+  }
   ["simple.toml"] {
     """
     [[outputs.file]]
@@ -65,6 +135,18 @@ examples {
     
     [global_tags]
     user = "alice"
+    """
+  }
+  ["swapInput.toml"] {
+    """
+    [[inputs.swap]]
+    name_prefix = "host_"
+    """
+  }
+  ["systemInput.toml"] {
+    """
+    [[inputs.system]]
+    fielddrop = [ "uptime_format" ]
     """
   }
   ["x509CertInput.toml"] {

@@ -1,5 +1,5 @@
 //===----------------------------------------------------------------------===//
-// Copyright © 2025 Apple Inc. and the Pkl project authors. All rights reserved.
+// Copyright © 2025-2026 Apple Inc. and the Pkl project authors. All rights reserved.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -50,7 +50,7 @@ local buildAndTest: Workflow = new {
         new {
           run = "./gradlew build"
         }
-        (catalog.`actions/upload-artifact@v5`) {
+        (catalog.`actions/upload-artifact@v7`) {
           with {
             name = "build"
             path = "build"
@@ -78,7 +78,7 @@ main = (buildAndTest) {
             `fetch-depth` = 0
           }
         }
-        (catalog.`actions/download-artifact@v6`) {
+        (catalog.`actions/download-artifact@v8`) {
           with {
             name = "build"
             path = "build"
@@ -125,6 +125,24 @@ main = (buildAndTest) {
       }
       needs {
         "build"
+      }
+    }
+  }
+}
+
+dependabot {
+  updates {
+    new {
+      `package-ecosystem` = "gradle"
+      directory = "/"
+      cooldown {
+        `default-days` = 7
+        exclude {
+          "org.pkl-lang"
+        }
+      }
+      schedule {
+        interval = "quarterly"
       }
     }
   }

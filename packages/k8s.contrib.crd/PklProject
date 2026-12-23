@@ -22,12 +22,12 @@ dependencies {
   ["jsonschema"] = import("../org.json_schema/PklProject")
   ["jsonschema.contrib"] = import("../org.json_schema.contrib/PklProject")
   ["deepToTyped"] = import("../pkl.experimental.deepToTyped/PklProject")
-  ["uri"] = import("../pkl.experimental.uri/PklProject")
   ["syntax"] = import("../pkl.experimental.syntax/PklProject")
+  ["inflect"] = import("../inflect/PklProject")
 
   ["k8s"] { uri = "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.2.0" }
 }
 
 package {
-  version = "4.2.1"
+  version = "4.2.9"
 }

@@ -36,17 +36,15 @@ plugins {
   alias(libs.plugins.spotless)
 }
 
+configurations { all { resolutionStrategy { failOnDynamicVersions() } } }
+
 class PklFormatterStep : Serializable {
   companion object {
     @Serial private const val serialVersionUID: Long = 1L
   }
 
   fun create(): FormatterStep {
-    return FormatterStep.createLazy(
-      "pkl",
-      { PklFormatterStep() },
-      { PklFormatterFunc() },
-    )
+    return FormatterStep.createLazy("pkl", { PklFormatterStep() }, { PklFormatterFunc() })
   }
 }
 
@@ -107,14 +105,13 @@ val ghaForkedFileLicense =
   // See the License for the specific language governing permissions and
   // limitations under the License.
   //===----------------------------------------------------------------------===//
-"""
+  """
     .trimIndent()
 
-@Suppress("CanConvertToMultiDollarString") // ktfmt can't
 val blockHeader =
-  """
+  $$"""
   /**
-   * Copyright © ${'$'}YEAR Apple Inc. and the Pkl project authors. All rights reserved.
+   * Copyright © $YEAR Apple Inc. and the Pkl project authors. All rights reserved.
    *
    * Licensed under the Apache License, Version 2.0 (the "License");
    * you may not use this file except in compliance with the License.
@@ -137,35 +134,35 @@ spotless {
   kotlin {
     licenseHeader(blockHeader)
     target("src/**/*.kt", "buildSrc/**/*.kt")
-    ktfmt().googleStyle()
+    ktfmt(libs.versions.ktfmt.get()).googleStyle()
   }
   kotlinGradle {
     licenseHeader(blockHeader, "([a-zA-Z]|@file|//)")
-    ktfmt().googleStyle()
+    ktfmt(libs.versions.ktfmt.get()).googleStyle()
     target("*.kts", "buildSrc/**/*.kts")
   }
   format("pkl") {
     val delimiter = "(/// |/\\*\\*|module |import |amends |(\\w+))"
     licenseHeader(
-        """
-            //===----------------------------------------------------------------------===//
-            // Copyright © ${'$'}YEAR Apple Inc. and the Pkl project authors. All rights reserved.
-            //
-            // Licensed under the Apache License, Version 2.0 (the "License");
-            // you may not use this file except in compliance with the License.
-            // You may obtain a copy of the License at
-            //
-            //     https://www.apache.org/licenses/LICENSE-2.0
-            //
-            // Unless required by applicable law or agreed to in writing, software
-            // distributed under the License is distributed on an "AS IS" BASIS,
-            // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-            // See the License for the specific language governing permissions and
-            // limitations under the License.
-            //===----------------------------------------------------------------------===//
+        $$"""
+        //===----------------------------------------------------------------------===//
+        // Copyright © $YEAR Apple Inc. and the Pkl project authors. All rights reserved.
+        //
+        // Licensed under the Apache License, Version 2.0 (the "License");
+        // you may not use this file except in compliance with the License.
+        // You may obtain a copy of the License at
+        //
+        //     https://www.apache.org/licenses/LICENSE-2.0
+        //
+        // Unless required by applicable law or agreed to in writing, software
+        // distributed under the License is distributed on an "AS IS" BASIS,
+        // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+        // See the License for the specific language governing permissions and
+        // limitations under the License.
+        //===----------------------------------------------------------------------===//
         """
           .trimIndent(),
-        delimiter
+        delimiter,
       )
       .named("base-license-header")
     licenseHeader(ghaForkedFileLicense, delimiter).named("pkl-gha").onlyIfContentMatches("gha-fork")
@@ -177,14 +174,6 @@ spotless {
 kotlin { jvmToolchain(21) }
 
 repositories { mavenCentral() }
-
-dependencies {
-  testImplementation(libs.pklCore)
-  testImplementation(libs.pklParser)
-  testImplementation(libs.junitEngine)
-  testImplementation(libs.junitParams)
-  testRuntimeOnly(libs.junitPlatformLauncher)
-}
 
 val repositoryUrl = "https://github.com/apple/pkl-pantry"
 
@@ -206,6 +195,13 @@ pkl.project {
     junitReportsDir = outputDir.dir("test-results")
   }
 }
+
+val moduleNamesTest =
+  pkl.tests.register("moduleNamesTest") {
+    sourceModules.add(file("packages/moduleNameTest.pkl"))
+    junitReportsDir = outputDir.dir("test-results")
+    transitiveModules.from(fileTree("packages/") { include("*.pkl") })
+  }
 
 tasks.withType<BasePklTask> { color = true }
 
@@ -238,8 +234,8 @@ fun gatherDependentPackages(packageDirName: String): List<String> {
   }
 }
 
-val decorateFailureWithDependentPackageInformation by
-  tasks.registering {
+val decorateFailureWithDependentPackageInformation =
+  tasks.register("decorateFailureWithDependentPackageInformation") {
     onlyIf {
       @Suppress("SENSELESS_COMPARISON")
       createPackages.get().state.failure != null
@@ -280,8 +276,8 @@ createPackages.get().finalizedBy(decorateFailureWithDependentPackageInformation)
 
 repositories { mavenCentral() }
 
-val prepareReleases by
-  tasks.registering {
+val prepareReleases =
+  tasks.register("prepareReleases") {
     group = "build"
     dependsOn(createPackages)
     inputs.files(projectDirs)
@@ -324,8 +320,8 @@ val prepareReleases by
     }
   }
 
-val testTarExamples by
-  tasks.registering(Exec::class) {
+val testTarExamples =
+  tasks.register<Exec>("testTarExamples") {
     executable = file("packages/pkl.tar/examples/test_examples.sh").absolutePath
 
     inputs.files(fileTree("packages/pkl.tar/"))
@@ -337,9 +333,9 @@ val testTarExamples by
   }
 
 tasks.test {
-  useJUnitPlatform()
   dependsOn(createPackages)
   dependsOn(testTarExamples)
+  dependsOn(moduleNamesTest.name)
 }
 
 tasks.build { dependsOn(prepareReleases) }

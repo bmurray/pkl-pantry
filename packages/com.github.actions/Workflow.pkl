@@ -27,7 +27,7 @@
 //
 // -----------------------------------------------------------------------------
 //
-// Copyright © 2024-2025 Apple Inc. and the Pkl project authors. All rights reserved.
+// Copyright © 2024-2026 Apple Inc. and the Pkl project authors. All rights reserved.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -121,6 +121,7 @@
 /** gha-fork */
 module com.github.actions.Workflow
 
+import "AbstractStep.pkl"
 import "AbstractTypedJob.pkl"
 import "context.pkl" as Context
 import "Job.pkl" as JobModule
@@ -1058,6 +1059,14 @@ class Permissions {
   /// For more information, see
   /// [Permissions required for GitHub Apps](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps?apiVersion=2022-11-28#repository-permissions-for-actions).
   statuses: Permission?
+
+  /// Work with artifact metadata.
+  ///
+  /// For example, `artifact-metadata = "write"` permits creating artifact storage records.
+  ///
+  /// For more information, see
+  /// [Permissions required for Artifact Metadata](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps?apiVersion=2022-11-28#repository-permissions-for-artifact-metadata).
+  `artifact-metadata`: Permission?
 }
 
 typealias Permission = "read" | "write" | "none"
@@ -1074,5 +1083,13 @@ output {
     # Generated from Workflow.pkl. DO NOT EDIT.
     \(super.text)
     """
-  renderer = new YamlRenderer {}
+  renderer = new YamlRenderer {
+    converters {
+      ["jobs[*].steps[*].wait-all"] = (it) ->
+        if (it == true)
+          new RenderDirective { text = "\n" }
+        else
+          null
+    }
+  }
 }

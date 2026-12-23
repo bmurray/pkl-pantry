@@ -10,27 +10,27 @@
     },
     "package://pkg.pkl-lang.org/pkl-pantry/pkl.experimental.deepToTyped@1": {
       "type": "local",
-      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/pkl.experimental.deepToTyped@1.2.0",
+      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/pkl.experimental.deepToTyped@1.2.1",
       "path": "../pkl.experimental.deepToTyped"
     },
     "package://pkg.pkl-lang.org/pkl-pantry/org.json_schema.contrib@1": {
       "type": "local",
-      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/org.json_schema.contrib@1.2.0",
+      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/org.json_schema.contrib@1.2.7",
       "path": "../org.json_schema.contrib"
+    },
+    "package://pkg.pkl-lang.org/pkl-pantry/inflect@1": {
+      "type": "local",
+      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/inflect@1.0.1",
+      "path": "../inflect"
     },
     "package://pkg.pkl-lang.org/pkl-pantry/pkl.experimental.syntax@1": {
       "type": "local",
-      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/pkl.experimental.syntax@1.1.0",
+      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/pkl.experimental.syntax@1.2.2",
       "path": "../pkl.experimental.syntax"
     },
-    "package://pkg.pkl-lang.org/pkl-pantry/pkl.experimental.uri@1": {
+    "package://pkg.pkl-lang.org/pkl-pantry/org.json_schema@2": {
       "type": "local",
-      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/pkl.experimental.uri@1.0.3",
-      "path": "../pkl.experimental.uri"
-    },
-    "package://pkg.pkl-lang.org/pkl-pantry/org.json_schema@1": {
-      "type": "local",
-      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/org.json_schema@1.1.0",
+      "uri": "projectpackage://pkg.pkl-lang.org/pkl-pantry/org.json_schema@2.0.0",
       "path": "../org.json_schema"
     }
   }
