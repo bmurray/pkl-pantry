@@ -1,8 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
+cd "$SCRIPT_DIR"
+
 BASE_URL="https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/pkg/k8s/apis/cilium.io/client/crds"
-GENERATE_PKG="package://pkg.pkl-lang.org/pkl-pantry/k8s.contrib.crd@4.2.1#/generate.pkl"
 
 V2_CRDS=(
   ciliumbgpadvertisements.yaml
@@ -33,12 +35,16 @@ V2ALPHA1_CRDS=(
 
 for crd in "${V2_CRDS[@]}"; do
   echo "Generating v2/$crd..."
-  pkl eval "$GENERATE_PKG" -m . -p source="$BASE_URL/v2/$crd" -p baseApiGroup="cilium.io"
+  pkl eval generate.pkl -m . -p source="$BASE_URL/v2/$crd"
 done
 
 for crd in "${V2ALPHA1_CRDS[@]}"; do
   echo "Generating v2alpha1/$crd..."
-  pkl eval "$GENERATE_PKG" -m . -p source="$BASE_URL/v2alpha1/$crd" -p baseApiGroup="cilium.io"
+  pkl eval generate.pkl -m . -p source="$BASE_URL/v2alpha1/$crd"
 done
+
+echo "Formatting..."
+cd ../..
+./gradlew spotlessApply
 
 echo "Done!"

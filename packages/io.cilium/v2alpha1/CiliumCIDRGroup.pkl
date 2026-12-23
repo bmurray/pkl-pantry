@@ -13,8 +13,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //===----------------------------------------------------------------------===//
-
-
 /// CiliumCIDRGroup is a list of external CIDRs (i.e: CIDRs selecting peers outside the clusters) that
 /// can be referenced as a single entity from CiliumNetworkPolicies.
 ///

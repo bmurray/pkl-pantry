@@ -13,8 +13,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //===----------------------------------------------------------------------===//
-
-
 amends "../basePklProject.pkl"
 
 dependencies {
@@ -23,4 +21,8 @@ dependencies {
 
 package {
   version = "1.0.0"
+  exclude {
+    "generate.pkl"
+    "generate.sh"
+  }
 }

@@ -13,8 +13,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //===----------------------------------------------------------------------===//
-
-
 /// CiliumNode represents a node managed by Cilium. It contains a specification to control various node
 /// specific configuration aspects and a status section to represent the status of the node.
 ///
@@ -561,13 +559,19 @@ class StatusIpam {
   /// the following strings: * marked-for-release : Set by operator as possible candidate for IP *
   /// ready-for-release : Acknowledged as safe to release by agent * do-not-release : IP already in use /
   /// not owned by the node. Set by agent * released : IP successfully released. Set by operator
-  `release-ips`: Mapping<String, "marked-for-release"|"ready-for-release"|"do-not-release"|"released">?
+  `release-ips`: Mapping<
+    String,
+    "marked-for-release" | "ready-for-release" | "do-not-release" | "released"
+  >?
 
   /// ReleaseIPv6s tracks the state for every IPv6 address considered for release. The value can be one
   /// of the following strings: * marked-for-release : Set by operator as possible candidate for IP *
   /// ready-for-release : Acknowledged as safe to release by agent * do-not-release : IP already in use /
   /// not owned by the node. Set by agent * released : IP successfully released. Set by operator
-  `release-ipv6s`: Mapping<String, "marked-for-release"|"ready-for-release"|"do-not-release"|"released">?
+  `release-ipv6s`: Mapping<
+    String,
+    "marked-for-release" | "ready-for-release" | "do-not-release" | "released"
+  >?
 
   /// Used lists all IPv4 addresses out of Spec.IPAM.Pool which have been allocated and are in use.
   used: Mapping<String, Used>?
@@ -581,5 +585,5 @@ class OperatorStatus {
 
 class PodCidrs {
   /// Status describes the status of a pod CIDR
-  status: ("released"|"depleted"|"in-use")?
+  status: ("released" | "depleted" | "in-use")?
 }

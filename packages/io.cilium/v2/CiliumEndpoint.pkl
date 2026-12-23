@@ -13,8 +13,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //===----------------------------------------------------------------------===//
-
-
 /// CiliumEndpoint is the status of a Cilium policy rule.
 ///
 /// This module was generated from the CustomResourceDefinition at
@@ -80,15 +78,16 @@ class Status {
   /// State is the state of the endpoint.
   state: (
     "creating"
-    |"waiting-for-identity"
-    |"not-ready"
-    |"waiting-to-regenerate"
-    |"regenerating"
-    |"restoring"
-    |"ready"
-    |"disconnecting"
-    |"disconnected"
-    |"invalid")?
+      | "waiting-for-identity"
+      | "not-ready"
+      | "waiting-to-regenerate"
+      | "regenerating"
+      | "restoring"
+      | "ready"
+      | "disconnecting"
+      | "disconnected"
+      | "invalid"
+  )?
 }
 
 /// ControllerStatus is the status of a failing controller.

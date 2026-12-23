@@ -13,8 +13,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //===----------------------------------------------------------------------===//
-
-
 /// CiliumGatewayClassConfig is a Kubernetes third-party resource which is used to configure Gateways
 /// owned by GatewayClass.
 ///
@@ -79,7 +77,7 @@ class Service {
   /// traffic is allowed or denied.
   ///
   /// Default if undefined: `"Allow"`
-  loadBalancerSourceRangesPolicy: ("Allow"|"Deny")?
+  loadBalancerSourceRangesPolicy: ("Allow" | "Deny")?
 
   /// Sets the Service.Spec.TrafficDistribution in generated Service objects to the given value.
   trafficDistribution: String?
@@ -88,7 +86,7 @@ class Service {
   /// NodePort are supported.
   ///
   /// Default if undefined: `"LoadBalancer"`
-  type: ("LoadBalancer"|"NodePort")?
+  type: ("LoadBalancer" | "NodePort")?
 }
 
 /// Status is the status of the policy.
@@ -117,11 +115,21 @@ class Condition {
   /// transition. Producers of specific condition types may define expected values and meanings for this
   /// field, and whether the values are considered a guaranteed API. The value should be a CamelCase
   /// string. This field may not be empty.
-  reason: String(length.isBetween(1, 1024), matches(Regex("^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$")))
+  reason: String(
+    length.isBetween(1, 1024),
+    matches(Regex("^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$"))
+  )
 
   /// status of the condition, one of True, False, Unknown.
-  status: "True"|"False"|"Unknown"
+  status: "True" | "False" | "Unknown"
 
   /// type of condition in CamelCase or in foo.example.com/CamelCase.
-  type: String(length <= 316, matches(Regex(#"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$"#)))
+  type: String(
+    length <= 316,
+    matches(
+      Regex(
+        #"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$"#
+      )
+    )
+  )
 }

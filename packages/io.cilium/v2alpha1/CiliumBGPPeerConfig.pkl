@@ -13,8 +13,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //===----------------------------------------------------------------------===//
-
-
 /// This module was generated from the CustomResourceDefinition at
 /// <https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumbgppeerconfigs.yaml>.
 module io.cilium.v2alpha1.CiliumBGPPeerConfig
@@ -22,6 +20,8 @@ module io.cilium.v2alpha1.CiliumBGPPeerConfig
 extends "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/K8sResource.pkl"
 
 import "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/apimachinery/pkg/apis/meta/v1/ObjectMeta.pkl"
+
+import "../Common.pkl"
 
 fixed apiVersion: "cilium.io/v2alpha1"
 
@@ -81,57 +81,27 @@ class Family {
   /// Advertisements selects group of BGP Advertisement(s) to advertise for this family.
   ///
   /// If not specified, no advertisements are sent for this family.
-  advertisements: Advertisements?
+  advertisements: Common.Selector?
 
   /// Afi is the Address Family Identifier (AFI) of the family.
-  afi: "ipv4"|"ipv6"|"l2vpn"|"ls"|"opaque"
+  afi: "ipv4" | "ipv6" | "l2vpn" | "ls" | "opaque"
 
   /// Safi is the Subsequent Address Family Identifier (SAFI) of the family.
-  safi: 
-    "unicast"
-    |"multicast"
-    |"mpls_label"
-    |"encapsulation"
-    |"vpls"
-    |"evpn"
-    |"ls"
-    |"sr_policy"
-    |"mup"
-    |"mpls_vpn"
-    |"mpls_vpn_multicast"
-    |"route_target_constraints"
-    |"flowspec_unicast"
-    |"flowspec_vpn"
-    |"key_value"
-}
-
-/// Advertisements selects group of BGP Advertisement(s) to advertise for this family.
-///
-/// If not specified, no advertisements are sent for this family.
-class Advertisements {
-  /// matchExpressions is a list of label selector requirements. The requirements are ANDed.
-  matchExpressions: Listing<MatchExpression>?
-
-  /// matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is
-  /// equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and
-  /// the values array contains only "value". The requirements are ANDed.
-  matchLabels: Mapping<String, String(length <= 63, matches(Regex("^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$")))>?
-}
-
-/// A label selector requirement is a selector that contains values, a key, and an operator that relates
-/// the key and values.
-class MatchExpression {
-  /// key is the label key that the selector applies to.
-  key: String
-
-  /// operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists
-  /// and DoesNotExist.
-  operator: "In"|"NotIn"|"Exists"|"DoesNotExist"
-
-  /// values is an array of string values. If the operator is In or NotIn, the values array must be
-  /// non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is
-  /// replaced during a strategic merge patch.
-  values: Listing<String>?
+  safi: "unicast"
+    | "multicast"
+    | "mpls_label"
+    | "encapsulation"
+    | "vpls"
+    | "evpn"
+    | "ls"
+    | "sr_policy"
+    | "mup"
+    | "mpls_vpn"
+    | "mpls_vpn_multicast"
+    | "route_target_constraints"
+    | "flowspec_unicast"
+    | "flowspec_vpn"
+    | "key_value"
 }
 
 /// GracefulRestart defines graceful restart parameters which are negotiated with this peer.
@@ -224,11 +194,21 @@ class Condition {
   /// transition. Producers of specific condition types may define expected values and meanings for this
   /// field, and whether the values are considered a guaranteed API. The value should be a CamelCase
   /// string. This field may not be empty.
-  reason: String(length.isBetween(1, 1024), matches(Regex("^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$")))
+  reason: String(
+    length.isBetween(1, 1024),
+    matches(Regex("^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$"))
+  )
 
   /// status of the condition, one of True, False, Unknown.
-  status: "True"|"False"|"Unknown"
+  status: "True" | "False" | "Unknown"
 
   /// type of condition in CamelCase or in foo.example.com/CamelCase.
-  type: String(length <= 316, matches(Regex(#"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$"#)))
+  type: String(
+    length <= 316,
+    matches(
+      Regex(
+        #"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$"#
+      )
+    )
+  )
 }

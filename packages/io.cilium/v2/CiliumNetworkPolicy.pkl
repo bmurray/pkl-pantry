@@ -13,8 +13,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //===----------------------------------------------------------------------===//
-
-
 /// CiliumNetworkPolicy is a Kubernetes third-party resource with an extended version of NetworkPolicy.
 ///
 /// This module was generated from the CustomResourceDefinition at
@@ -24,6 +22,8 @@ module io.cilium.v2.CiliumNetworkPolicy
 extends "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/K8sResource.pkl"
 
 import "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/apimachinery/pkg/apis/meta/v1/ObjectMeta.pkl"
+
+import "../Common.pkl"
 
 fixed apiVersion: "cilium.io/v2"
 
@@ -51,7 +51,7 @@ class Spec {
 
   /// Egress is a list of EgressRule which are enforced at egress. If omitted or empty, this rule does
   /// not apply at egress.
-  egress: Listing<SpecEgres>?
+  egress: Listing<SpecEgress>?
 
   /// EgressDeny is a list of EgressDenyRule which are enforced at egress. Any rule inserted here will be
   /// denied regardless of the allowed egress rules in the 'egress' field. If omitted or empty, this rule
@@ -75,11 +75,11 @@ class Spec {
 
   /// EndpointSelector selects all endpoints which should be subject to this rule. EndpointSelector and
   /// NodeSelector cannot be both empty and are mutually exclusive.
-  endpointSelector: SpecEndpointSelector?
+  endpointSelector: Common.Selector?
 
   /// Ingress is a list of IngressRule which are enforced at ingress. If omitted or empty, this rule does
   /// not apply at ingress.
-  ingress: Listing<SpecIngres>?
+  ingress: Listing<SpecIngress>?
 
   /// IngressDeny is a list of IngressDenyRule which are enforced at ingress. Any rule inserted here will
   /// be denied regardless of the allowed ingress rules in the 'ingress' field. If omitted or empty, this
@@ -97,7 +97,7 @@ class Spec {
   /// NodeSelector selects all nodes which should be subject to this rule. EndpointSelector and
   /// NodeSelector cannot be both empty and are mutually exclusive. Can only be used in
   /// CiliumClusterwideNetworkPolicies.
-  nodeSelector: SpecNodeSelector?
+  nodeSelector: Common.Selector?
 }
 
 /// EgressRule contains all rule types which can be applied at egress, i.e. network traffic that
@@ -111,9 +111,9 @@ class Spec {
 ///
 /// - ToEndpoints, ToCIDR, ToCIDRSet, ToEntities, ToServices and ToGroups are mutually exclusive. Only
 /// one of these members may be present within an individual rule.
-class SpecEgres {
+class SpecEgress {
   /// Authentication is the required authentication type for the allowed traffic, if any.
-  authentication: IngresAuthentication?
+  authentication: IngressAuthentication?
 
   /// ICMPs is a list of ICMP rule identified by type number which the endpoint subject to the rule is
   /// allowed to connect to.
@@ -151,12 +151,24 @@ class SpecEgres {
   /// Note that while an empty non-nil ToEndpoints does not select anything, nil ToEndpoints is
   /// implicitly treated as a wildcard selector if ToPorts are also specified. To select everything, use
   /// one EndpointSelector without any match requirements.
-  toEndpoints: Listing<FromNode>?
+  toEndpoints: Listing<Common.Selector>?
 
   /// ToEntities is a list of special entities to which the endpoint subject to the rule is allowed to
   /// initiate connections. Supported entities are `world`, `cluster`, `host`, `remote-node`,
   /// `kube-apiserver`, `ingress`, `init`, `health`, `unmanaged`, `none` and `all`.
-  toEntities: Listing<"all"|"world"|"cluster"|"host"|"init"|"ingress"|"unmanaged"|"remote-node"|"health"|"none"|"kube-apiserver">?
+  toEntities: Listing<
+    "all"
+      | "world"
+      | "cluster"
+      | "host"
+      | "init"
+      | "ingress"
+      | "unmanaged"
+      | "remote-node"
+      | "health"
+      | "none"
+      | "kube-apiserver"
+  >?
 
   /// ToFQDN allows whitelisting DNS names in place of IPs. The IPs that result from DNS resolution of
   /// `ToFQDN.MatchName`s are added to the same EgressRule object as ToCIDRSet entries, and behave
@@ -167,7 +179,7 @@ class SpecEgres {
   /// an egress rule and will enforce egress policy when PolicyEnforcment=default. Note: If the resolved
   /// IPs are IPs within the kubernetes cluster, the ToFQDN rule will not apply to that IP. Note: ToFQDN
   /// cannot occur in the same policy as other To* rules.
-  toFQDNs: Listing<EgresToFQDN>?
+  toFQDNs: Listing<EgressToFQDN>?
 
   /// ToGroups is a directive that allows the integration with multiple outside providers. Currently,
   /// only AWS is supported, and the rule can select by multiple sub directives:
@@ -177,7 +189,7 @@ class SpecEgres {
 
   /// ToNodes is a list of nodes identified by an EndpointSelector to which endpoints subject to the rule
   /// is allowed to communicate.
-  toNodes: Listing<FromNode>?
+  toNodes: Listing<Common.Selector>?
 
   /// ToPorts is a list of destination ports identified by port number and protocol which the endpoint
   /// subject to the rule is allowed to connect to.
@@ -195,9 +207,9 @@ class SpecEgres {
 }
 
 /// Authentication is the required authentication type for the allowed traffic, if any.
-class IngresAuthentication {
+class IngressAuthentication {
   /// Mode is the required authentication mode for the allowed traffic, if any.
-  mode: "disabled"|"required"|"test-always-fail"
+  mode: "disabled" | "required" | "test-always-fail"
 }
 
 /// ICMPRule is a list of ICMP fields.
@@ -211,7 +223,7 @@ class IcmpField {
   /// Family is a IP address version. Currently, we support `IPv4` and `IPv6`. `IPv4` is set as default.
   ///
   /// Default if undefined: `"IPv4"`
-  family: ("IPv4"|"IPv6")?
+  family: ("IPv4" | "IPv6")?
 
   /// Type is a ICMP-type. It should be an 8bit code (0-255), or it's CamelCase name (for example,
   /// "EchoReply"). Allowed ICMP types are: Ipv4: EchoReply | DestinationUnreachable | Redirect | Echo |
@@ -225,7 +237,7 @@ class IcmpField {
   /// HomeAgentAddressDiscoveryRequest | HomeAgentAddressDiscoveryReply | MobilePrefixSolicitation |
   /// MobilePrefixAdvertisement | DuplicateAddressRequestCodeSuffix |
   /// DuplicateAddressConfirmationCodeSuffix | ExtendedEchoRequest | ExtendedEchoReply
-  type: Int|String
+  type: Int | String
 }
 
 /// CIDRRule is a rule that specifies a CIDR prefix to/from which outside communication is allowed, along
@@ -238,10 +250,13 @@ class IngressDenyFromCIDRSet {
   /// CIDRGroupRef is a reference to a CiliumCIDRGroup object. A CiliumCIDRGroup contains a list of CIDRs
   /// that the endpoint, subject to the rule, can (Ingress/Egress) or cannot (IngressDeny/EgressDeny)
   /// receive connections from.
-  cidrGroupRef: String(length <= 253, matches(Regex(#"^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"#)))?
+  cidrGroupRef: String(
+    length <= 253,
+    matches(Regex(#"^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"#))
+  )?
 
   /// CIDRGroupSelector selects CiliumCIDRGroups by their labels, rather than by name.
-  cidrGroupSelector: FromCIDRSetCidrGroupSelector?
+  cidrGroupSelector: Common.Selector?
 
   /// ExceptCIDRs is a list of IP blocks which the endpoint subject to the rule is not allowed to
   /// initiate connections to. These CIDR prefixes should be contained within Cidr, using ExceptCIDRs
@@ -250,57 +265,19 @@ class IngressDenyFromCIDRSet {
   except: Listing<String>?
 }
 
-/// CIDRGroupSelector selects CiliumCIDRGroups by their labels, rather than by name.
-class FromCIDRSetCidrGroupSelector {
-  /// matchExpressions is a list of label selector requirements. The requirements are ANDed.
-  matchExpressions: Listing<NodeSelectorMatchExpression>?
-
-  /// matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is
-  /// equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and
-  /// the values array contains only "value". The requirements are ANDed.
-  matchLabels: Mapping<String, String(length <= 63, matches(Regex("^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$")))>?
-}
-
-/// A label selector requirement is a selector that contains values, a key, and an operator that relates
-/// the key and values.
-class NodeSelectorMatchExpression {
-  /// key is the label key that the selector applies to.
-  key: String
-
-  /// operator represents a key's relationship to a set of values. Valid operators are In, NotIn, Exists
-  /// and DoesNotExist.
-  operator: "In"|"NotIn"|"Exists"|"DoesNotExist"
-
-  /// values is an array of string values. If the operator is In or NotIn, the values array must be
-  /// non-empty. If the operator is Exists or DoesNotExist, the values array must be empty. This array is
-  /// replaced during a strategic merge patch.
-  values: Listing<String>?
-}
-
 class `FromCIDRSet[]Alternate0` {
-  cidr: Null
+  cidr: Any
 }
 
 class `FromCIDRSet[]Alternate1` {
-  cidrGroupRef: Null
+  cidrGroupRef: Any
 }
 
 class `FromCIDRSet[]Alternate2` {
-  cidrGroupSelector: Null
+  cidrGroupSelector: Any
 }
 
-/// EndpointSelector is a wrapper for k8s LabelSelector.
-class FromNode {
-  /// matchExpressions is a list of label selector requirements. The requirements are ANDed.
-  matchExpressions: Listing<NodeSelectorMatchExpression>?
-
-  /// matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is
-  /// equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and
-  /// the values array contains only "value". The requirements are ANDed.
-  matchLabels: Mapping<String, String(length <= 63, matches(Regex("^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$")))>?
-}
-
-class EgresToFQDN {
+class EgressToFQDN {
   /// MatchName matches literal DNS names. A trailing "." is automatically added when missing.
   matchName: String(length <= 255, matches(Regex("^([-a-zA-Z0-9_]+[.]?)+$")))?
 
@@ -322,11 +299,11 @@ class EgresToFQDN {
 }
 
 class `RulesDn[]Alternate0` {
-  matchName: Null
+  matchName: Any
 }
 
 class `RulesDn[]Alternate1` {
-  matchPattern: Null
+  matchPattern: Any
 }
 
 /// Groups structure to store all kinds of new integrations that needs a new derivative policy.
@@ -397,7 +374,7 @@ class ListenerEnvoyConfig {
   /// respectively. The only case this is currently explicitly needed is when referring to a
   /// CiliumClusterwideEnvoyConfig from CiliumNetworkPolicy, as using a namespaced listener from a
   /// cluster scoped policy is not allowed.
-  kind: ("CiliumEnvoyConfig"|"CiliumClusterwideEnvoyConfig")?
+  kind: ("CiliumEnvoyConfig" | "CiliumClusterwideEnvoyConfig")?
 
   /// Name is the resource name of the CiliumEnvoyConfig or CiliumClusterwideEnvoyConfig where the
   /// listener is defined in.
@@ -447,7 +424,13 @@ class ToPortPort {
   endPort: UInt16?
 
   /// Port can be an L4 port number, or a name in the form of "http" or "http-8080".
-  port: String(matches(Regex("^(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4})|([a-zA-Z0-9]-?)*[a-zA-Z](-?[a-zA-Z0-9])*$")))?
+  port: String(
+    matches(
+      Regex(
+        "^(6553[0-5]|655[0-2][0-9]|65[0-4][0-9]{2}|6[0-4][0-9]{3}|[1-5][0-9]{4}|[0-9]{1,4})|([a-zA-Z0-9]-?)*[a-zA-Z](-?[a-zA-Z0-9])*$"
+      )
+    )
+  )?
 
   /// Protocol is the L4 protocol. If "ANY", omitted or empty, any protocols with transport ports (TCP,
   /// UDP, SCTP) match.
@@ -461,7 +444,9 @@ class ToPortPort {
   /// Matching on ICMP is not supported.
   ///
   /// Named port specified for a container may narrow this down, but may not contradict this.
-  protocol: ("TCP"|"UDP"|"SCTP"|"VRRP"|"IGMP"|"GRE"|"IPIP"|"IPV6"|"ESP"|"AH"|"ANY")?
+  protocol: (
+    "TCP" | "UDP" | "SCTP" | "VRRP" | "IGMP" | "GRE" | "IPIP" | "IPV6" | "ESP" | "AH" | "ANY"
+  )?
 }
 
 /// Rules is a list of additional port level rules which must be met in order for the PortRule to allow
@@ -549,7 +534,7 @@ class HttpHeaderMatch {
   /// Mismatch identifies what to do in case there is no match. The default is to drop the request.
   /// Otherwise the overall rule is still considered as matching, but the mismatches are logged in the
   /// access log.
-  mismatch: ("LOG"|"ADD"|"DELETE"|"REPLACE")?
+  mismatch: ("LOG" | "ADD" | "DELETE" | "REPLACE")?
 
   /// Name identifies the header.
   name: String(!isEmpty)
@@ -613,7 +598,7 @@ class RulesKafka {
   /// the same rule.
   ///
   /// If omitted or empty, and if APIKey is not specified, then all keys are allowed.
-  role: ("produce"|"consume")?
+  role: ("produce" | "consume")?
 
   /// Topic is the topic name contained in the message. If a Kafka request contains multiple topics, then
   /// all topics must be allowed or the message will be rejected.
@@ -630,19 +615,19 @@ class RulesKafka {
 }
 
 class RulesRulesAlternate0 {
-  http: Null
+  http: Any
 }
 
 class RulesRulesAlternate1 {
-  kafka: Null
+  kafka: Any
 }
 
 class RulesRulesAlternate2 {
-  dns: Null
+  dns: Any
 }
 
 class RulesRulesAlternate3 {
-  l7proto: Null
+  l7proto: Any
 }
 
 /// TerminatingTLS is the TLS context for the connection terminated by the L7 proxy. For egress policy
@@ -693,18 +678,7 @@ class ToServiceK8sServiceSelector {
   namespace: String?
 
   /// ServiceSelector is a label selector for k8s services
-  selector: K8sServiceSelectorSelector
-}
-
-/// ServiceSelector is a label selector for k8s services
-class K8sServiceSelectorSelector {
-  /// matchExpressions is a list of label selector requirements. The requirements are ANDed.
-  matchExpressions: Listing<NodeSelectorMatchExpression>?
-
-  /// matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is
-  /// equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and
-  /// the values array contains only "value". The requirements are ANDed.
-  matchLabels: Mapping<String, String(length <= 63, matches(Regex("^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$")))>?
+  selector: Common.Selector
 }
 
 /// EgressDenyRule contains all rule types which can be applied at egress, i.e. network traffic that
@@ -756,12 +730,24 @@ class SpecEgressDeny {
   /// Note that while an empty non-nil ToEndpoints does not select anything, nil ToEndpoints is
   /// implicitly treated as a wildcard selector if ToPorts are also specified. To select everything, use
   /// one EndpointSelector without any match requirements.
-  toEndpoints: Listing<FromNode>?
+  toEndpoints: Listing<Common.Selector>?
 
   /// ToEntities is a list of special entities to which the endpoint subject to the rule is allowed to
   /// initiate connections. Supported entities are `world`, `cluster`, `host`, `remote-node`,
   /// `kube-apiserver`, `ingress`, `init`, `health`, `unmanaged`, `none` and `all`.
-  toEntities: Listing<"all"|"world"|"cluster"|"host"|"init"|"ingress"|"unmanaged"|"remote-node"|"health"|"none"|"kube-apiserver">?
+  toEntities: Listing<
+    "all"
+      | "world"
+      | "cluster"
+      | "host"
+      | "init"
+      | "ingress"
+      | "unmanaged"
+      | "remote-node"
+      | "health"
+      | "none"
+      | "kube-apiserver"
+  >?
 
   /// ToGroups is a directive that allows the integration with multiple outside providers. Currently,
   /// only AWS is supported, and the rule can select by multiple sub directives:
@@ -771,7 +757,7 @@ class SpecEgressDeny {
 
   /// ToNodes is a list of nodes identified by an EndpointSelector to which endpoints subject to the rule
   /// is allowed to communicate.
-  toNodes: Listing<FromNode>?
+  toNodes: Listing<Common.Selector>?
 
   /// ToPorts is a list of destination ports identified by port number and protocol which the endpoint
   /// subject to the rule is not allowed to connect to.
@@ -816,18 +802,6 @@ class SpecEnableDefaultDeny {
   ingress: Boolean?
 }
 
-/// EndpointSelector selects all endpoints which should be subject to this rule. EndpointSelector and
-/// NodeSelector cannot be both empty and are mutually exclusive.
-class SpecEndpointSelector {
-  /// matchExpressions is a list of label selector requirements. The requirements are ANDed.
-  matchExpressions: Listing<NodeSelectorMatchExpression>?
-
-  /// matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is
-  /// equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and
-  /// the values array contains only "value". The requirements are ANDed.
-  matchLabels: Mapping<String, String(length <= 63, matches(Regex("^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$")))>?
-}
-
 /// IngressRule contains all rule types which can be applied at ingress, i.e. network traffic that
 /// originates outside of the endpoint and is entering the endpoint selected by the endpointSelector.
 ///
@@ -838,9 +812,9 @@ class SpecEndpointSelector {
 ///
 /// - FromEndpoints, FromCIDR, FromCIDRSet and FromEntities are mutually exclusive. Only one of these
 /// members may be present within an individual rule.
-class SpecIngres {
+class SpecIngress {
   /// Authentication is the required authentication type for the allowed traffic, if any.
-  authentication: IngresAuthentication?
+  authentication: IngressAuthentication?
 
   /// FromCIDR is a list of IP blocks which the endpoint subject to the rule is allowed to receive
   /// connections from. Only connections which do *not* originate from the cluster or from the local host
@@ -872,12 +846,24 @@ class SpecIngres {
   /// Note that while an empty non-nil FromEndpoints does not select anything, nil FromEndpoints is
   /// implicitly treated as a wildcard selector if ToPorts are also specified. To select everything, use
   /// one EndpointSelector without any match requirements.
-  fromEndpoints: Listing<FromNode>?
+  fromEndpoints: Listing<Common.Selector>?
 
   /// FromEntities is a list of special entities which the endpoint subject to the rule is allowed to
   /// receive connections from. Supported entities are `world`, `cluster`, `host`, `remote-node`,
   /// `kube-apiserver`, `ingress`, `init`, `health`, `unmanaged`, `none` and `all`.
-  fromEntities: Listing<"all"|"world"|"cluster"|"host"|"init"|"ingress"|"unmanaged"|"remote-node"|"health"|"none"|"kube-apiserver">?
+  fromEntities: Listing<
+    "all"
+      | "world"
+      | "cluster"
+      | "host"
+      | "init"
+      | "ingress"
+      | "unmanaged"
+      | "remote-node"
+      | "health"
+      | "none"
+      | "kube-apiserver"
+  >?
 
   /// FromGroups is a directive that allows the integration with multiple outside providers. Currently,
   /// only AWS is supported, and the rule can select by multiple sub directives:
@@ -887,7 +873,7 @@ class SpecIngres {
 
   /// FromNodes is a list of nodes identified by an EndpointSelector which are allowed to communicate
   /// with the endpoint subject to the rule.
-  fromNodes: Listing<FromNode>?
+  fromNodes: Listing<Common.Selector>?
 
   /// Deprecated.
   fromRequires: Listing<String>(isEmpty)?
@@ -947,12 +933,24 @@ class SpecIngressDeny {
   /// Note that while an empty non-nil FromEndpoints does not select anything, nil FromEndpoints is
   /// implicitly treated as a wildcard selector if ToPorts are also specified. To select everything, use
   /// one EndpointSelector without any match requirements.
-  fromEndpoints: Listing<FromNode>?
+  fromEndpoints: Listing<Common.Selector>?
 
   /// FromEntities is a list of special entities which the endpoint subject to the rule is allowed to
   /// receive connections from. Supported entities are `world`, `cluster`, `host`, `remote-node`,
   /// `kube-apiserver`, `ingress`, `init`, `health`, `unmanaged`, `none` and `all`.
-  fromEntities: Listing<"all"|"world"|"cluster"|"host"|"init"|"ingress"|"unmanaged"|"remote-node"|"health"|"none"|"kube-apiserver">?
+  fromEntities: Listing<
+    "all"
+      | "world"
+      | "cluster"
+      | "host"
+      | "init"
+      | "ingress"
+      | "unmanaged"
+      | "remote-node"
+      | "health"
+      | "none"
+      | "kube-apiserver"
+  >?
 
   /// FromGroups is a directive that allows the integration with multiple outside providers. Currently,
   /// only AWS is supported, and the rule can select by multiple sub directives:
@@ -962,7 +960,7 @@ class SpecIngressDeny {
 
   /// FromNodes is a list of nodes identified by an EndpointSelector which are allowed to communicate
   /// with the endpoint subject to the rule.
-  fromNodes: Listing<FromNode>?
+  fromNodes: Listing<Common.Selector>?
 
   /// Deprecated.
   fromRequires: Listing<String>(isEmpty)?
@@ -998,33 +996,20 @@ class SpecLog {
   value: String(length <= 32, matches(Regex(#"^\PC*$"#)))?
 }
 
-/// NodeSelector selects all nodes which should be subject to this rule. EndpointSelector and
-/// NodeSelector cannot be both empty and are mutually exclusive. Can only be used in
-/// CiliumClusterwideNetworkPolicies.
-class SpecNodeSelector {
-  /// matchExpressions is a list of label selector requirements. The requirements are ANDed.
-  matchExpressions: Listing<NodeSelectorMatchExpression>?
-
-  /// matchLabels is a map of {key,value} pairs. A single {key,value} in the matchLabels map is
-  /// equivalent to an element of matchExpressions, whose key field is "key", the operator is "In", and
-  /// the values array contains only "value". The requirements are ANDed.
-  matchLabels: Mapping<String, String(length <= 63, matches(Regex("^(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])?$")))>?
-}
-
 class `[]Alternate0` {
-  ingress: Null
+  ingress: Any
 }
 
 class `[]Alternate1` {
-  ingressDeny: Null
+  ingressDeny: Any
 }
 
 class `[]Alternate2` {
-  egress: Null
+  egress: Any
 }
 
 class `[]Alternate3` {
-  egressDeny: Null
+  egressDeny: Any
 }
 
 /// Rule is a policy rule which must be applied to all endpoints which match the labels contained in the
@@ -1044,7 +1029,7 @@ class ItemSpec {
 
   /// Egress is a list of EgressRule which are enforced at egress. If omitted or empty, this rule does
   /// not apply at egress.
-  egress: Listing<SpecEgres>?
+  egress: Listing<SpecEgress>?
 
   /// EgressDeny is a list of EgressDenyRule which are enforced at egress. Any rule inserted here will be
   /// denied regardless of the allowed egress rules in the 'egress' field. If omitted or empty, this rule
@@ -1068,11 +1053,11 @@ class ItemSpec {
 
   /// EndpointSelector selects all endpoints which should be subject to this rule. EndpointSelector and
   /// NodeSelector cannot be both empty and are mutually exclusive.
-  endpointSelector: SpecEndpointSelector?
+  endpointSelector: Common.Selector?
 
   /// Ingress is a list of IngressRule which are enforced at ingress. If omitted or empty, this rule does
   /// not apply at ingress.
-  ingress: Listing<SpecIngres>?
+  ingress: Listing<SpecIngress>?
 
   /// IngressDeny is a list of IngressDenyRule which are enforced at ingress. Any rule inserted here will
   /// be denied regardless of the allowed ingress rules in the 'ingress' field. If omitted or empty, this
@@ -1090,7 +1075,7 @@ class ItemSpec {
   /// NodeSelector selects all nodes which should be subject to this rule. EndpointSelector and
   /// NodeSelector cannot be both empty and are mutually exclusive. Can only be used in
   /// CiliumClusterwideNetworkPolicies.
-  nodeSelector: SpecNodeSelector?
+  nodeSelector: Common.Selector?
 }
 
 /// Status is the status of the Cilium policy rule

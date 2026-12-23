@@ -13,8 +13,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //===----------------------------------------------------------------------===//
-
-
 /// CiliumIdentity is a CRD that represents an identity managed by Cilium. It is intended as a backing
 /// store for identity allocation, acting as the global coordination backend, and can be used in place of
 /// a KVStore (such as etcd). The name of the CRD is the numeric identity and the labels on the CRD
