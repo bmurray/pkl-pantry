@@ -14,7 +14,7 @@
 // limitations under the License.
 //===----------------------------------------------------------------------===//
 /// This module was generated from the CustomResourceDefinition at
-/// <https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumegressgatewaypolicies.yaml>.
+/// <https://raw.githubusercontent.com/cilium/cilium/refs/tags/v1.20.6/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumegressgatewaypolicies.yaml>.
 module io.cilium.v2.CiliumEgressGatewayPolicy
 
 extends "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/K8sResource.pkl"
@@ -58,7 +58,7 @@ class Spec {
   /// selected for each entry.
   ///
   /// Default if undefined: `{}`
-  egressGateways: Listing<SpecEgressGateway>?
+  egressGateways: Listing<SpecEgressGateway>(length <= 64)?
 
   /// ExcludedCIDRs is a list of destination CIDRs that will be excluded from the egress gateway
   /// redirection and SNAT logic. Should be a subset of destinationCIDRs otherwise it will not have any
@@ -85,9 +85,12 @@ class EgressGateway {
   /// Example: When set to "192.168.1.100", matching egress traffic will be redirected to the node
   /// matching the NodeSelector field and SNATed with IP address 192.168.1.100.
   ///
+  /// When set to "2001:db8::1", matching egress traffic will be redirected to the node matching the
+  /// NodeSelector field and SNATed with IPv6 address 2001:db8::1.
+  ///
   /// When none of the Interface or EgressIP fields is specified, the policy will use the first IPv4
   /// assigned to the interface with the default route.
-  egressIP: String?
+  egressIP: String(length <= 39)?
 
   /// Interface is the network interface to which the egress IP address that the traffic is SNATed with
   /// is assigned.
@@ -114,9 +117,12 @@ class SpecEgressGateway {
   /// Example: When set to "192.168.1.100", matching egress traffic will be redirected to the node
   /// matching the NodeSelector field and SNATed with IP address 192.168.1.100.
   ///
+  /// When set to "2001:db8::1", matching egress traffic will be redirected to the node matching the
+  /// NodeSelector field and SNATed with IPv6 address 2001:db8::1.
+  ///
   /// When none of the Interface or EgressIP fields is specified, the policy will use the first IPv4
   /// assigned to the interface with the default route.
-  egressIP: String?
+  egressIP: String(length <= 39)?
 
   /// Interface is the network interface to which the egress IP address that the traffic is SNATed with
   /// is assigned.

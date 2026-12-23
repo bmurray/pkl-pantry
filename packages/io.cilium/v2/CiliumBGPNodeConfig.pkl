@@ -17,7 +17,7 @@
 /// name. This resource will be created by Cilium operator and is read-only for the users.
 ///
 /// This module was generated from the CustomResourceDefinition at
-/// <https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumbgpnodeconfigs.yaml>.
+/// <https://raw.githubusercontent.com/cilium/cilium/refs/tags/v1.20.6/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumbgpnodeconfigs.yaml>.
 module io.cilium.v2.CiliumBGPNodeConfig
 
 extends "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/K8sResource.pkl"

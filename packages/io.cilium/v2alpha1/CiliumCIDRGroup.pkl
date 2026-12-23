@@ -17,7 +17,7 @@
 /// can be referenced as a single entity from CiliumNetworkPolicies.
 ///
 /// This module was generated from the CustomResourceDefinition at
-/// <https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumcidrgroups.yaml>.
+/// <https://raw.githubusercontent.com/cilium/cilium/refs/tags/v1.20.6/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumcidrgroups.yaml>.
 module io.cilium.v2alpha1.CiliumCIDRGroup
 
 extends "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/K8sResource.pkl"

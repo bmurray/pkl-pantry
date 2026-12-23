@@ -17,7 +17,7 @@
 /// traffic locally within a node.
 ///
 /// This module was generated from the CustomResourceDefinition at
-/// <https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumlocalredirectpolicies.yaml>.
+/// <https://raw.githubusercontent.com/cilium/cilium/refs/tags/v1.20.6/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumlocalredirectpolicies.yaml>.
 module io.cilium.v2.CiliumLocalRedirectPolicy
 
 extends "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/K8sResource.pkl"
@@ -75,7 +75,7 @@ class RedirectBackend {
 
   /// ToPorts is a list of L4 ports with protocol of node local pod(s) where traffic is redirected to.
   /// When multiple ports are specified, the ports must be named.
-  toPorts: Listing<ToPort>
+  toPorts: Listing<ToPort>(!isEmpty)
 }
 
 /// PortInfo specifies L4 port number and name along with the transport protocol

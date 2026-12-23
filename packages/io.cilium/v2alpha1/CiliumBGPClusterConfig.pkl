@@ -16,7 +16,7 @@
 /// CiliumBGPClusterConfig is the Schema for the CiliumBGPClusterConfig API
 ///
 /// This module was generated from the CustomResourceDefinition at
-/// <https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumbgpclusterconfigs.yaml>.
+/// <https://raw.githubusercontent.com/cilium/cilium/refs/tags/v1.20.6/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumbgpclusterconfigs.yaml>.
 module io.cilium.v2alpha1.CiliumBGPClusterConfig
 
 extends "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/K8sResource.pkl"

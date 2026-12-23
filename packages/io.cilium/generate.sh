@@ -4,7 +4,9 @@ set -euo pipefail
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 cd "$SCRIPT_DIR"
 
-BASE_URL="https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/pkg/k8s/apis/cilium.io/client/crds"
+# The Cilium release to generate from. When updating this, also check the lists of CRDs below.
+CILIUM_VERSION="1.20.6"
+BASE_URL="https://raw.githubusercontent.com/cilium/cilium/refs/tags/v${CILIUM_VERSION}/pkg/k8s/apis/cilium.io/client/crds"
 
 V2_CRDS=(
   ciliumbgpadvertisements.yaml
@@ -27,11 +29,15 @@ V2_CRDS=(
 )
 
 V2ALPHA1_CRDS=(
+  ciliumdatapathplugins.yaml
   ciliumendpointslices.yaml
   ciliumgatewayclassconfigs.yaml
   ciliuml2announcementpolicies.yaml
   ciliumpodippools.yaml
 )
+
+# Everything in these directories is generated. Start clean so that removed CRDs and versions go away.
+rm -rf v2 v2alpha1
 
 for crd in "${V2_CRDS[@]}"; do
   echo "Generating v2/$crd..."

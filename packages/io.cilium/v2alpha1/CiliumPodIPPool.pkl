@@ -16,7 +16,7 @@
 /// CiliumPodIPPool defines an IP pool that can be used for pooled IPAM (i.e. the multi-pool IPAM mode).
 ///
 /// This module was generated from the CustomResourceDefinition at
-/// <https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/pkg/k8s/apis/cilium.io/client/crds/v2alpha1/ciliumpodippools.yaml>.
+/// <https://raw.githubusercontent.com/cilium/cilium/refs/tags/v1.20.6/pkg/k8s/apis/cilium.io/client/crds/v2alpha1/ciliumpodippools.yaml>.
 module io.cilium.v2alpha1.CiliumPodIPPool
 
 extends "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/K8sResource.pkl"
@@ -37,6 +37,20 @@ metadata: ObjectMeta?
 spec: Spec
 
 class Spec {
+  /// AllowFirstIP allows the first IP of each allocated CIDR to be used. If unset or false, this IP is
+  /// reserved. This field is ignored for /{31,32} and /{127,128} CIDRs since reserving the first and
+  /// last IPs would make the CIDRs unusable. This field is immutable.
+  ///
+  /// Default if undefined: `false`
+  allowFirstIP: Boolean?
+
+  /// AllowLastIP allows the last IP of each allocated CIDR to be used. If unset or false, this IP is
+  /// reserved. This field is ignored for /{31,32} and /{127,128} CIDRs since reserving the first and
+  /// last IPs would make the CIDRs unusable. This field is immutable.
+  ///
+  /// Default if undefined: `false`
+  allowLastIP: Boolean?
+
   /// IPv4 specifies the IPv4 CIDRs and mask sizes of the pool
   ipv4: Ipv4?
 

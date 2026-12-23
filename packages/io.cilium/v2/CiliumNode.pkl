@@ -17,7 +17,7 @@
 /// specific configuration aspects and a status section to represent the status of the node.
 ///
 /// This module was generated from the CustomResourceDefinition at
-/// <https://raw.githubusercontent.com/cilium/cilium/refs/heads/main/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumnodes.yaml>.
+/// <https://raw.githubusercontent.com/cilium/cilium/refs/tags/v1.20.6/pkg/k8s/apis/cilium.io/client/crds/v2/ciliumnodes.yaml>.
 module io.cilium.v2.CiliumNode
 
 extends "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/K8sResource.pkl"
@@ -73,9 +73,6 @@ class Spec {
   /// IPAM is the address management specification. This section can be populated by a user or it can be
   /// automatically populated by an IPAM operator.
   ipam: Ipam?
-
-  /// NodeIdentity is the Cilium numeric identity allocated for the node, if any.
-  nodeidentity: Int?
 }
 
 /// NodeAddress is a node address.
@@ -150,41 +147,12 @@ class Eni {
   /// allocation, eth0 will be ignored for PodIP allocation.
   `first-interface-index`: Int(isPositive)?
 
-  /// InstanceID is the AWS InstanceId of the node. The InstanceID is used to retrieve AWS metadata for
-  /// the node.
-  ///
-  /// OBSOLETE: This field is obsolete, please use Spec.InstanceID
-  `instance-id`: String?
-
   /// InstanceType is the AWS EC2 instance type, e.g. "m5.large"
   `instance-type`: String?
-
-  /// MaxAboveWatermark is the maximum number of addresses to allocate beyond the addresses needed to
-  /// reach the PreAllocate watermark. Going above the watermark can help reduce the number of API calls
-  /// to allocate IPs, e.g. when a new ENI is allocated, as many secondary IPs as possible are allocated.
-  /// Limiting the amount can help reduce waste of IPs.
-  ///
-  /// OBSOLETE: This field is obsolete, please use Spec.IPAM.MaxAboveWatermark
-  `max-above-watermark`: Int(isPositive)?
-
-  /// MinAllocate is the minimum number of IPs that must be allocated when the node is first
-  /// bootstrapped. It defines the minimum base socket of addresses that must be available. After
-  /// reaching this watermark, the PreAllocate and MaxAboveWatermark logic takes over to continue
-  /// allocating IPs.
-  ///
-  /// OBSOLETE: This field is obsolete, please use Spec.IPAM.MinAllocate
-  `min-allocate`: Int(isPositive)?
 
   /// NodeSubnetID is the subnet of the primary ENI the instance was brought up with. It is used as a
   /// sensible default subnet to create ENIs in.
   `node-subnet-id`: String?
-
-  /// PreAllocate defines the number of IP addresses that must be available for allocation in the
-  /// IPAMspec. It defines the buffer of addresses available immediately without requiring
-  /// cilium-operator to get involved.
-  ///
-  /// OBSOLETE: This field is obsolete, please use Spec.IPAM.PreAllocate
-  `pre-allocate`: Int(isPositive)?
 
   /// SecurityGroupTags is the list of tags to use when evaliating what AWS security groups to use for
   /// the ENI.
@@ -262,7 +230,7 @@ class Ipam {
   pools: Pools?
 
   /// PreAllocate defines the number of IP addresses that must be available for allocation in the
-  /// IPAMspec. It defines the buffer of addresses available immediately without requiring
+  /// IPAMSpec. It defines the buffer of addresses available immediately without requiring
   /// cilium-operator to get involved.
   `pre-allocate`: Int(isPositive)?
 
@@ -300,6 +268,12 @@ class Pools {
 /// IPAMPoolAllocation describes an allocation of an IPAM pool from the operator to the node. It contains
 /// the assigned PodCIDRs allocated from this pool
 class Allocated {
+  /// AllowFirstIP allows the first IP of each allocated CIDR to be used.
+  allowFirstIP: Boolean?
+
+  /// AllowLastIP allows the last IP of each allocated CIDR to be used.
+  allowLastIP: Boolean?
+
   /// CIDRs contains a list of pod CIDRs currently allocated from this pool
   cidrs: Listing<String>?
 
@@ -427,15 +401,15 @@ class StatusAzure {
 
 /// AzureInterface represents an Azure Interface
 class Interface {
-  /// GatewayIP is the interface's subnet's default route
-  ///
-  /// OBSOLETE: This field is obsolete, please use Gateway field instead.
-  GatewayIP: String?
-
-  /// Addresses is the list of all IPs associated with the interface, including all secondary addresses
+  /// Addresses is the list of secondary IPs associated with the interface. The primary IP is tracked
+  /// separately in the IP field, but is also included here when the operator is configured to expose it
+  /// for allocation.
   addresses: Listing<InterfaceAddress>?
 
   /// CIDR is the range that the interface belongs to.
+  ///
+  /// Deprecated: use Subnet.CIDR. Retained for one release so agent/operator rolling upgrades work in
+  /// either order.
   cidr: String?
 
   /// Gateway is the interface's subnet's default route
@@ -443,6 +417,9 @@ class Interface {
 
   /// ID is the identifier
   id: String?
+
+  /// IP is the primary IP of the interface
+  ip: String?
 
   /// MAC is the mac address
   mac: String?
@@ -455,6 +432,9 @@ class Interface {
 
   /// State is the provisioning state
   state: String?
+
+  /// Subnet is the subnet the interface is attached to.
+  subnet: Subnet?
 }
 
 /// AzureAddress is an IP address assigned to an AzureInterface
@@ -465,8 +445,20 @@ class InterfaceAddress {
   /// State is the provisioning state of the address
   state: String?
 
-  /// Subnet is the subnet the address belongs to
+  /// Subnet is the subnet the address belongs to.
+  ///
+  /// Deprecated: use AzureInterface.Subnet.ID. Populated as a mirror for one release so external
+  /// consumers of CiliumNode.Status.Azure can migrate.
   subnet: String?
+}
+
+/// Subnet is the subnet the interface is attached to.
+class Subnet {
+  /// CIDR is the CIDR range associated with the subnet
+  cidr: String?
+
+  /// ID is the resource ID of the subnet
+  id: String?
 }
 
 /// ENI is the AWS ENI specific status of the node.
@@ -494,13 +486,16 @@ class EniEnis {
   /// IP is the primary IP of the ENI
   ip: String?
 
+  /// IPv6Prefixes is the list of all IPv6 /80 delegated prefixes associated with the ENI
+  `ipv6-prefixes`: Listing<String>?
+
   /// MAC is the mac address of the ENI
   mac: String?
 
   /// Number is the interface index, it used in combination with FirstInterfaceIndex
   number: Int?
 
-  /// Prefixes is the list of all /28 prefixes associated with the ENI
+  /// Prefixes is the list of all IPv4 /28 delegated prefixes associated with the ENI
   prefixes: Listing<String>?
 
   /// PublicIP is the public IP associated with the ENI
@@ -510,7 +505,7 @@ class EniEnis {
   `security-groups`: Listing<String>?
 
   /// Subnet is the subnet the ENI is associated with
-  subnet: Subnet?
+  subnet: EnisSubnet?
 
   /// Tags is the set of tags of the ENI. Used to detect ENIs which should not be managed by Cilium
   tags: Mapping<String, String>?
@@ -520,7 +515,7 @@ class EniEnis {
 }
 
 /// Subnet is the subnet the ENI is associated with
-class Subnet {
+class EnisSubnet {
   /// CIDR is the CIDR range associated with the subnet
   cidr: String?
 
